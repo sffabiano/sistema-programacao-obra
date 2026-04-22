@@ -1,0 +1,31 @@
+%T	PROJWBS
+%F	wbs_id	proj_id	wbs_name	wbs_short_name	parent_wbs_id	phase_id	seq_num	status_code
+%R	1	1001	Projeto Teste	PROJ	0	0	1	WS_Open
+%R	2	1001	Fase 1	FASE1	1	0	2	WS_Open
+%R	3	1001	Fase 2	FASE2	1	0	3	WS_Open
+
+%T	TASK
+%F	task_id	proj_id	wbs_id	task_code	task_name	task_type	duration_type	status_code	phys_complete_pct	target_start_date	target_end_date	early_start_date	early_end_date	late_start_date	late_end_date	actual_start_date	actual_end_date	remain_dur_hr	total_float_hr
+%R	101	1001	2	T1	Atividade 1	TT_Task	DT_FixedDuration	TK_Active	0	2026-04-06	2026-04-10	2026-04-06	2026-04-10	2026-04-06	2026-04-10			40	0
+%R	102	1001	2	T2	Atividade 2	TT_Task	DT_FixedDuration	TK_Active	0	2026-04-11	2026-04-15	2026-04-11	2026-04-15	2026-04-11	2026-04-15			40	0
+%R	103	1001	3	T3	Atividade 3	TT_Task	DT_FixedDuration	TK_Active	0	2026-04-16	2026-04-20	2026-04-16	2026-04-20	2026-04-16	2026-04-20			40	0
+
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	pred_type	lag_hr
+%R	201	102	101	TT_FS	0
+%R	202	103	102	TT_FS	0
+
+%T	PROJECT
+%F	proj_id	proj_short_name	proj_name	sched_end_date	plan_start_date	plan_end_date	critical_dur_hr	calendar_id	status_code
+%R	1001	PROJ	Projeto Teste	2026-04-20	2026-04-06	2026-04-20	120	1	PJ_Open
+
+%T	RSRC
+%F	rsrc_id	rsrc_name	rsrc_short_name	rsrc_type	rsrc_status_code
+%R	1	Recurso 1	REC1	RT_Labor	RS_Active
+%R	2	Recurso 2	REC2	RT_Labor	RS_Active
+
+%T	TASKRSRC
+%F	task_rsrc_id	task_id	rsrc_id	rsrc_qty	rsrc_qty_type	rsrc_status_code
+%R	301	101	1	1	QT_Units	RS_Active
+%R	302	102	2	1	QT_Units	RS_Active
+%R	303	103	1	1	QT_Units	RS_Active

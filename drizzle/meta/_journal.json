@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1775083955106,
+      "tag": "0000_worried_natasha_romanoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1775084371191,
+      "tag": "0001_glamorous_alice",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1775824459928,
+      "tag": "0002_daffy_sharon_carter",
+      "breakpoints": true
+    }
+  ]
+}

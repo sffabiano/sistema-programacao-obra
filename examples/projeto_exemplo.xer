@@ -1,0 +1,71 @@
+%T	PROJECT
+%F	proj_id	proj_name	plan_start_date	plan_end_date	proj_short_name	status_code
+%R	1	Projeto Exemplo	2024-01-01	2024-12-31	PROJ_EX	TK
+
+%T	PROJWBS
+%F	wbs_id	wbs_name	parent_wbs_id	proj_id	seq_num	wbs_short_name	status_code
+%R	1	Projeto Exemplo	0	1	1	PROJ_EX	TK
+%R	2	Fase 1 - Preparação	1	1	1	FASE1	TK
+%R	3	Fase 2 - Execução	1	1	2	FASE2	TK
+%R	4	Fase 3 - Encerramento	1	1	3	FASE3	TK
+
+%T	TASK
+%F	task_id	task_name	proj_id	wbs_id	plan_start_date	plan_end_date	phys_complete_pct	status_code	task_type	dur_type	remain_drtn_hr_cnt	total_float_hr_cnt	critical_flag
+%R	1	Mobilização	1	2	2024-01-01	2024-01-15	0	TK	Task	Fixed Duration	120	0	0
+%R	2	Levantamento Topográfico	1	2	2024-01-08	2024-01-22	0	TK	Task	Fixed Duration	160	0	1
+%R	3	Projeto Executivo	1	2	2024-01-15	2024-02-15	0	TK	Task	Fixed Duration	240	0	1
+%R	4	Escavação	1	3	2024-02-01	2024-03-15	0	TK	Task	Fixed Duration	400	0	1
+%R	5	Fundação	1	3	2024-03-01	2024-04-15	0	TK	Task	Fixed Duration	480	0	1
+%R	6	Estrutura	1	3	2024-04-01	2024-06-30	0	TK	Task	Fixed Duration	720	0	1
+%R	7	Alvenaria	1	3	2024-05-15	2024-08-31	0	TK	Task	Fixed Duration	960	0	0
+%R	8	Instalações	1	3	2024-07-01	2024-09-30	0	TK	Task	Fixed Duration	640	0	0
+%R	9	Acabamentos	1	3	2024-08-15	2024-11-30	0	TK	Task	Fixed Duration	800	0	0
+%R	10	Testes e Comissionamento	1	4	2024-11-01	2024-12-15	0	TK	Task	Fixed Duration	240	0	0
+%R	11	Desmobilização	1	4	2024-12-01	2024-12-31	0	TK	Task	Fixed Duration	80	0	0
+
+%T	TASKPRED
+%F	task_id	pred_task_id	pred_type	lag_hr_cnt
+%R	2	1	FS	0
+%R	3	2	FS	0
+%R	4	3	FS	0
+%R	5	4	FS	0
+%R	6	5	FS	0
+%R	7	6	SS	80
+%R	8	6	FS	0
+%R	9	8	FS	0
+%R	10	9	FS	0
+%R	11	10	FS	0
+
+%T	RSRC
+%F	rsrc_id	rsrc_name	rsrc_short_name	rsrc_type	def_qty_per_hr	rsrc_status
+%R	1	Engenheiro Sênior	ENG_SR	Labor	1	TK
+%R	2	Engenheiro Júnior	ENG_JR	Labor	1	TK
+%R	3	Operário	OP	Labor	1	TK
+%R	4	Equipamento Escavação	ESCAV	Equipment	1	TK
+%R	5	Equipamento Grua	GRUA	Equipment	1	TK
+%R	6	Equipamento Betoneira	CONC	Equipment	1	TK
+
+%T	TASKRSRC
+%F	task_id	rsrc_id	target_qty	target_cost	target_start_date	target_end_date	rsrc_remain_qty
+%R	1	1	40	4000	2024-01-01	2024-01-15	40
+%R	1	3	80	4000	2024-01-01	2024-01-15	80
+%R	2	1	80	8000	2024-01-08	2024-01-22	80
+%R	2	3	40	2000	2024-01-08	2024-01-22	40
+%R	3	1	160	16000	2024-01-15	2024-02-15	160
+%R	3	2	80	8000	2024-01-15	2024-02-15	80
+%R	4	4	200	20000	2024-02-01	2024-03-15	200
+%R	4	3	120	6000	2024-02-01	2024-03-15	120
+%R	5	6	160	16000	2024-03-01	2024-04-15	160
+%R	5	3	200	10000	2024-03-01	2024-04-15	200
+%R	6	5	240	24000	2024-04-01	2024-06-30	240
+%R	6	1	80	8000	2024-04-01	2024-06-30	80
+%R	6	3	160	8000	2024-04-01	2024-06-30	160
+%R	7	3	320	16000	2024-05-15	2024-08-31	320
+%R	8	1	120	12000	2024-07-01	2024-09-30	120
+%R	8	2	80	8000	2024-07-01	2024-09-30	80
+%R	8	3	160	8000	2024-07-01	2024-09-30	160
+%R	9	1	160	16000	2024-08-15	2024-11-30	160
+%R	9	3	240	12000	2024-08-15	2024-11-30	240
+%R	10	1	80	8000	2024-11-01	2024-12-15	80
+%R	10	2	40	4000	2024-11-01	2024-12-15	40
+%R	11	3	40	2000	2024-12-01	2024-12-31	40

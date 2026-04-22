@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-server
+.builds
+.env
+.env.local
+pnpm-lock.yaml
+package-lock.json
+npm-debug.log
+.vscode
+.DS_Store

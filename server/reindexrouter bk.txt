@@ -1,0 +1,228 @@
+import { z } from "zod";
+import { protectedProcedure, router } from "./_core/trpc";
+import { getDb } from "./db";
+import { getLatestProject } from "./dbHelpers";
+import { tasks, xerImports } from "../drizzle/schema";
+import { TRPCError } from "@trpc/server";
+import { eq } from "drizzle-orm";
+import crypto from "crypto";
+import { ExcelParser } from "./excelParser";
+
+const reindexRouter = router({
+  /**
+   * Importar dados de reindexação via Excel
+   */
+  importReindexData: protectedProcedure
+    .input(
+      z.object({
+        fileName: z.string(),
+        filePath: z.string(),
+        fileContent: z.string().optional(),
+        notes: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Banco de dados não disponível",
+        });
+      }
+
+      const projectId = (await getLatestProject())?.id;
+      if (!projectId) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Nenhum projeto encontrado",
+        });
+      }
+
+      try {
+        // Parsear arquivo Excel
+        if (!input.fileContent) {
+          throw new Error("Conteúdo do arquivo não fornecido");
+        }
+
+        // Converter string base64 para Buffer
+        const buffer = Buffer.from(input.fileContent, "base64");
+        const newTasks = ExcelParser.parseExcelBuffer(buffer);
+        if (newTasks.length === 0) {
+          throw new Error("Nenhuma tarefa válida encontrada no arquivo");
+        }
+
+        // Gerar hash do arquivo
+        const fileHash = crypto
+          .createHash("sha256")
+          .update(input.fileContent)
+          .digest("hex");
+
+        // Registrar importação
+        await db.insert(xerImports).values({
+          projectId: projectId.toString(),
+          fileName: input.fileName,
+          fileHash,
+          version: 1,
+          notes: input.notes,
+          importedBy: ctx.user?.openId,
+          totalActivities: newTasks.length,
+        });
+
+        return {
+          success: true,
+          message: `${newTasks.length} tarefas importadas com sucesso`,
+          fileHash,
+          taskCount: newTasks.length,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Erro ao importar dados de reindexação",
+        });
+      }
+    }),
+
+  /**
+   * Obter histórico de reindexações
+   */
+  getReindexHistory: protectedProcedure
+    .input(z.object({ projectId: z.number().optional() }))
+    .query(async ({ input }) => {
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Banco de dados não disponível",
+        });
+      }
+
+      const projectId = input.projectId || (await getLatestProject())?.id;
+      if (!projectId) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Nenhum projeto encontrado",
+        });
+      }
+
+      const history = await db
+        .select()
+        .from(xerImports);
+
+      return history;
+    }),
+
+  /**
+   * Restaurar versão anterior do cronograma
+   */
+  restoreVersion: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.number(),
+        versionId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Banco de dados não disponível",
+        });
+      }
+
+      try {
+        // Aqui você buscaria a versão anterior e restauraria os dados
+        // Por enquanto, vamos criar um placeholder
+
+        return {
+          success: true,
+          message: "Versão restaurada com sucesso",
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Erro ao restaurar versão",
+        });
+      }
+    }),
+
+  /**
+   * Comparar versões do cronograma
+   */
+  compareVersions: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.number(),
+        version1Id: z.number(),
+        version2Id: z.number(),
+      })
+    )
+    .query(async ({ input }) => {
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Banco de dados não disponível",
+        });
+      }
+
+      try {
+        // Aqui você compararia as duas versões
+        // Por enquanto, vamos retornar um placeholder
+
+        return {
+          newTasks: [],
+          modifiedTasks: [],
+          deletedTasks: [],
+          summary: {
+            newCount: 0,
+            modifiedCount: 0,
+            deletedCount: 0,
+          },
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Erro ao comparar versões",
+        });
+      }
+    }),
+
+  /**
+   * Gerar relatório de mudanças
+   */
+  generateChangeReport: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.number(),
+        fromVersion: z.number(),
+        toVersion: z.number(),
+      })
+    )
+    .query(async ({ input }) => {
+      try {
+        // Aqui você geraria um relatório das mudanças
+        // Por enquanto, vamos retornar um placeholder
+
+        return {
+          title: "Relatório de Mudanças",
+          fromVersion: input.fromVersion,
+          toVersion: input.toVersion,
+          generatedAt: new Date(),
+          changes: {
+            newTasks: 0,
+            modifiedTasks: 0,
+            deletedTasks: 0,
+            details: [],
+          },
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Erro ao gerar relatório",
+        });
+      }
+    }),
+});
+
+export { reindexRouter };
