@@ -2,10 +2,25 @@ node_modules
 dist
 dist-server
 .builds
+
 .env
 .env.local
+
 pnpm-lock.yaml
 package-lock.json
 npm-debug.log
+
 .vscode
 .DS_Store
+
+.manus-logs
+*.zip
+*.sql
+*.xlsx
+*.xer
+*.bak
+*.log
+*.tmp
+
+* - Copia.*
+* - Copia (*).*
